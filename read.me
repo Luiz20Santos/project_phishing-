@@ -1,48 +1,64 @@
-# 🛡️ Desafio DIO: Criação de um Phishing com Kali Linux (Ambiente Controlado)
+# Desafio DIO - Phishing com Kali Linux
 
-Repositório destinado à documentação prática do desafio **Criação de um Phishing com Kali Linux**, proposto na plataforma [DIO (Digital Innovation One)](https://www.dio.me/), com foco em aprendizado sobre ataques de engenharia social e testes de conscientização em cibersegurança.
+Projeto do desafio prático da DIO usando o Social-Engineer Toolkit (SET) no Kali Linux. O objetivo foi simular uma página falsa de login em ambiente isolado para entender como funciona a captura de credenciais via formulário e o que pode ser feito para se proteger.
 
-> **⚠️ Aviso Legal e Ético:** Todo o procedimento documentado aqui foi realizado exclusivamente em **ambiente de laboratório isolado e controlado**, com finalidade estritamente educacional e de pesquisa em segurança da informação. O uso dessas técnicas contra sistemas ou pessoas sem autorização prévia é ilegal e viola os princípios éticos da cibersegurança.
+> Todo o teste foi feito em laboratório controlado, apenas para fins de estudo.
 
----
+## Ambiente usado
 
-## 🎯 Objetivo
+- Kali Linux
+- setoolkit (Social-Engineer Toolkit)
+- IP da máquina no laboratório: 192.168.0.144
+- Porta usada: 80
+- Página clonada para teste: https://ava.uniube.br/login/
 
-Utilizar a ferramenta **Social-Engineer Toolkit (SET)** disponível no Kali Linux para simular uma página falsa (*Site Cloner*) capaz de capturar credenciais submetidas em formulários, compreendendo o funcionamento técnico do ataque (vetor de coleta de credenciais via POST/GET) e como se defender dele.
+## Como foi feito
 
----
+Abri o SET com:
 
-## 🧰 Ferramentas e Ambiente
-
-- **Sistema Operacional:** Kali Linux
-- **Ferramenta Principal:** `setoolkit` (Social-Engineer Toolkit)
-- **Módulo utilizado:** *Website Attack Vectors -> Credential Harvester Attack Method -> Site Cloner*
-- **Servidor de captura:** Porta `80` (HTTP) no IP local do laboratório (`192.168.0.144`)
-- **Alvo simulado (clonagem):** Página de login institucional (`https://ava.uniube.br/login/`)
-
----
-
-## 🧠 Raciocínio Técnico e Decisões
-
-1. **Abordagem via SET (`Credential Harvester`):**
-   - O módulo *Credential Harvester* cria um servidor web local que clona visualmente a página alvo e intercepta as requisições enviadas pelo formulário.
-   - Optou-se pelo método **Site Cloner**, que baixa os recursos da página original e adapta o `action` do formulário para enviar os dados (POST) ao IP configurado do atacante/laboratório.
-
-2. **Configuração de Rede:**
-   - Foi informado o IP `192.168.0.144` para recebimento do *POST back*.
-   - O serviço foi iniciado na porta `80`, permitindo acesso via navegador na rede local (`http://192.168.0.144`).
-
-3. **Captura e Observação:**
-   - Ao acessar a página clonada em um navegador de teste e submeter dados fictícios/de laboratório, o SET exibiu no terminal as requisições HTTP recebidas (`GET / HTTP/1.1 200` e `GET /favicon.ico 404`), além dos parâmetros do formulário:
-     - `PARAM: inputHabilitaCaptcha=0`
-     - `POSSIBLE USERNAME FIELD FOUND: erroTentativaLogin=0`
-     - `POSSIBLE USERNAME FIELD FOUND: usuarioLogin=...`
-     - `PARAM: senhaView=...`
-
----
-
-## 🚀 Passo a Passo de Execução
-
-### 1. Iniciar o SET no Kali Linux
 ```bash
 sudo setoolkit
+```
+
+Depois segui os menus:
+
+```text
+1) Social-Engineering Attacks
+2) Website Attack Vectors
+3) Credential Harvester Attack Method
+2) Site Cloner
+```
+
+Na configuração, coloquei o IP `192.168.0.144` para receber o POST de volta e usei a URL `https://ava.uniube.br/login/` para clonar a página.
+
+O SET subiu o servidor na porta 80 e ficou aguardando as requisições. Quando acessei a página clonada pelo navegador e enviei dados de teste, o terminal começou a mostrar as requisições HTTP e os campos capturados do formulário:
+
+```text
+[*] The Social-Engineer Toolkit Credential Harvester Attack
+[*] Credential Harvester is running on port 80
+192.168.0.37 - - "GET / HTTP/1.1" 200 -
+192.168.0.37 - - "GET /favicon.ico HTTP/1.1" 404 -
+[*] WE GOT A HIT! Printing the output:
+PARAM: inputHabilitaCaptcha=0
+POSSIBLE USERNAME FIELD FOUND: erroTentativaLogin=0
+POSSIBLE USERNAME FIELD FOUND: usuarioLogin=...
+PARAM: senhaView=...
+```
+
+## Print da execução
+
+![Execução do SET no Kali Linux](./images/captura-setoolkit.png)
+
+## O que deu para perceber com o teste
+
+- O formulário da página clonada continua enviando os dados normalmente, mas agora para o IP configurado no SET.
+- O SET identifica os campos pelo nome e mostra os valores no terminal.
+- Coisas simples como o `favicon.ico` também geram requisição, mas o que importa mesmo são os campos do formulário.
+
+## Como evitar esse tipo de ataque
+
+- Usar 2FA/MFA, porque só a senha capturada não é suficiente para entrar.
+- Conferir sempre a URL e o certificado antes de digitar senha.
+- Treinar usuários para identificar páginas suspeitas.
+- Bloquear ou monitorar domínios/IPs estranhos na rede.
+- Documentação do Kali Linux e do SET
