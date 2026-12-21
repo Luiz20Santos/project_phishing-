@@ -1,0 +1,48 @@
+# 🛡️ Desafio DIO: Criação de um Phishing com Kali Linux (Ambiente Controlado)
+
+Repositório destinado à documentação prática do desafio **Criação de um Phishing com Kali Linux**, proposto na plataforma [DIO (Digital Innovation One)](https://www.dio.me/), com foco em aprendizado sobre ataques de engenharia social e testes de conscientização em cibersegurança.
+
+> **⚠️ Aviso Legal e Ético:** Todo o procedimento documentado aqui foi realizado exclusivamente em **ambiente de laboratório isolado e controlado**, com finalidade estritamente educacional e de pesquisa em segurança da informação. O uso dessas técnicas contra sistemas ou pessoas sem autorização prévia é ilegal e viola os princípios éticos da cibersegurança.
+
+---
+
+## 🎯 Objetivo
+
+Utilizar a ferramenta **Social-Engineer Toolkit (SET)** disponível no Kali Linux para simular uma página falsa (*Site Cloner*) capaz de capturar credenciais submetidas em formulários, compreendendo o funcionamento técnico do ataque (vetor de coleta de credenciais via POST/GET) e como se defender dele.
+
+---
+
+## 🧰 Ferramentas e Ambiente
+
+- **Sistema Operacional:** Kali Linux
+- **Ferramenta Principal:** `setoolkit` (Social-Engineer Toolkit)
+- **Módulo utilizado:** *Website Attack Vectors -> Credential Harvester Attack Method -> Site Cloner*
+- **Servidor de captura:** Porta `80` (HTTP) no IP local do laboratório (`192.168.0.144`)
+- **Alvo simulado (clonagem):** Página de login institucional (`https://ava.uniube.br/login/`)
+
+---
+
+## 🧠 Raciocínio Técnico e Decisões
+
+1. **Abordagem via SET (`Credential Harvester`):**
+   - O módulo *Credential Harvester* cria um servidor web local que clona visualmente a página alvo e intercepta as requisições enviadas pelo formulário.
+   - Optou-se pelo método **Site Cloner**, que baixa os recursos da página original e adapta o `action` do formulário para enviar os dados (POST) ao IP configurado do atacante/laboratório.
+
+2. **Configuração de Rede:**
+   - Foi informado o IP `192.168.0.144` para recebimento do *POST back*.
+   - O serviço foi iniciado na porta `80`, permitindo acesso via navegador na rede local (`http://192.168.0.144`).
+
+3. **Captura e Observação:**
+   - Ao acessar a página clonada em um navegador de teste e submeter dados fictícios/de laboratório, o SET exibiu no terminal as requisições HTTP recebidas (`GET / HTTP/1.1 200` e `GET /favicon.ico 404`), além dos parâmetros do formulário:
+     - `PARAM: inputHabilitaCaptcha=0`
+     - `POSSIBLE USERNAME FIELD FOUND: erroTentativaLogin=0`
+     - `POSSIBLE USERNAME FIELD FOUND: usuarioLogin=...`
+     - `PARAM: senhaView=...`
+
+---
+
+## 🚀 Passo a Passo de Execução
+
+### 1. Iniciar o SET no Kali Linux
+```bash
+sudo setoolkit
